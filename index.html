@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="status-bar-style" content="black-translucent">
+    <title>EdilMarket App</title>
+    <meta name="description" content="Marketplace tra imprese edili e artigiani.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- SPLASH SCREEN / LOGIN -->
+    <section id="view-auth" class="app-view active">
+        <div class="auth-container">
+            <div class="brand">
+                <i class="fa-solid fa-helmet-safety brand-icon"></i>
+                <h1>EdilMarket</h1>
+                <p class="subtitle">Eccellenza nell'Edilizia</p>
+            </div>
+            
+            <div class="auth-box">
+                <h2>Accedi all'App</h2>
+                <div class="auth-buttons">
+                    <div style="position: relative; width: 100%;">
+                        <span style="position: absolute; top: -8px; right: -5px; background: #ef4444; color: white; font-size: 0.65rem; padding: 3px 8px; border-radius: 10px; font-weight: bold; transform: rotate(5deg); box-shadow: 0 2px 5px rgba(0,0,0,0.3); z-index: 10; letter-spacing: 0.5px;">PROMO: 1 ANNO GRATIS (Primi 10)</span>
+                        <button class="btn-app btn-gold" onclick="app.login('impresa')">
+                            <i class="fa-solid fa-city"></i> Accedi come Impresa
+                        </button>
+                    </div>
+                    
+                    <div style="position: relative; width: 100%;">
+                        <span style="position: absolute; top: -8px; right: -5px; background: #ef4444; color: white; font-size: 0.65rem; padding: 3px 8px; border-radius: 10px; font-weight: bold; transform: rotate(5deg); box-shadow: 0 2px 5px rgba(0,0,0,0.3); z-index: 10; letter-spacing: 0.5px;">PROMO: 1 ANNO GRATIS (Primi 20)</span>
+                        <button class="btn-app btn-outline-gold" onclick="app.login('artigiano')">
+                            <i class="fa-solid fa-hammer"></i> Accedi come Artigiano
+                        </button>
+                    </div>
+
+                    <button class="btn-app btn-outline-gold" style="border-style: dashed; margin-top: 5px;" onclick="app.login('privato')">
+                        <i class="fa-solid fa-house-user"></i> Accedi come Privato
+                    </button>
+                </div>
+                <div class="freemium-note pulse-anim">
+                    <i class="fa-solid fa-gift"></i> <strong>NOVITÀ:</strong> Iscrizione iniziale 100% Gratuita
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN APP WRAPPER (Hidden initially) -->
+    <div id="main-app" class="hidden">
+        
+        <!-- TOP HEADER -->
+        <header class="app-header">
+            <div class="logo-small">
+                <i class="fa-solid fa-helmet-safety"></i> EdilMarket
+            </div>
+            <div class="header-actions">
+                <div class="premium-badge hidden" id="premium-badge-icon" onclick="app.showPremiumModal()">
+                    <i class="fa-solid fa-crown"></i> PRO
+                </div>
+                <button class="btn-icon" onclick="app.logout()">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENT AREA -->
+        <main class="app-content">
+            <!-- VIEW: BACHECA (Shared) -->
+            <section id="tab-home" class="tab-view active">
+                <div class="section-title" style="display:flex; justify-content: space-between; align-items:flex-end;">
+                    <div>
+                        <h2 id="home-title">Bacheca Lavori</h2>
+                        <p class="text-muted" id="home-subtitle">Le ultime opportunità</p>
+                    </div>
+                </div>
+                
+                <div class="filter-bar" style="margin-bottom: 1.5rem; display: flex; gap: 10px;">
+                    <select id="region-filter" onchange="app.setFilterRegion(this.value)" style="flex: 1; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid rgba(255,255,255,0.1); outline: none;">
+                        <option value="Nazionale" style="color: black;">Tutte le Regioni</option>
+                        <!-- Populated via JS -->
+                    </select>
+                    
+                    <select id="province-filter" onchange="app.setFilterProvince(this.value)" style="flex: 1; padding: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid rgba(255,255,255,0.1); outline: none;">
+                        <option value="Tutte" style="color: black;">Tutte le Province</option>
+                        <!-- Populated via JS -->
+                    </select>
+                </div>
+
+                <!-- AdMob Banner Placeholder -->
+                <div class="ad-banner" id="top-ad-banner">
+                    <span class="ad-label">Annuncio Sponsors</span>
+                    <div class="ad-content">
+                        <strong>Promo Utensili Edili</strong><br>
+                        Sconto del 20% su tutti i trapani <i class="fa-solid fa-tag"></i>
+                    </div>
+                </div>
+
+                <!-- List Content -->
+                <div id="jobs-feed" class="feed-container">
+                    <!-- Populated via JS -->
+                </div>
+
+            </section>
+
+            <!-- VIEW: PROFILO & PREMIUM -->
+            <section id="tab-profile" class="tab-view hidden">
+                <div class="profile-header">
+                    <div class="avatar-large">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <h2 id="profile-name">Nome Utente</h2>
+                    <p class="role-badge" id="profile-role">Ruolo</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>3</h3>
+                        <p>Contatti Rimanenti</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>12</h3>
+                        <p>Visualizzazioni</p>
+                    </div>
+                </div>
+
+                <!-- UPGRADE CARD -->
+                <div class="premium-upsell" id="premium-card">
+                    <div class="premium-icon"><i class="fa-solid fa-crown"></i></div>
+                    <h3>Passa a Premium</h3>
+                    <p>Rimuovi i limiti di contatto, disabilita le pubblicità e posizionati in cima alle ricerche.</p>
+                    <button class="btn-app btn-gold btn-block" onclick="app.showPremiumModal()">
+                        Scopri l'offerta (9.99€/mese)
+                    </button>
+                </div>
+
+                <div class="menu-list">
+                    <div class="menu-item">
+                        <i class="fa-solid fa-gear"></i> Impostazioni
+                        <i class="fa-solid fa-chevron-right ml-auto"></i>
+                    </div>
+                    <div class="menu-item">
+                        <i class="fa-solid fa-circle-question"></i> Assistenza
+                        <i class="fa-solid fa-chevron-right ml-auto"></i>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- BOTTOM NAVIGATION -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="app.switchTab('home')" id="nav-btn-home">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="app.switchTab('jobs')" id="nav-btn-jobs">
+                <i class="fa-solid fa-briefcase"></i>
+                <span>Le mie richieste</span>
+            </button>
+            <button class="nav-item" onclick="app.switchTab('profile')" id="nav-btn-profile">
+                <i class="fa-solid fa-user"></i>
+                <span>Profilo</span>
+            </button>
+        </nav>
+        
+        <!-- SAFE AREA INSET for iPhones -->
+        <div class="safe-area-bottom"></div>
+    </div>
+
+    <!-- PREMIUM MODAL -->
+    <div id="premium-modal" class="modal hidden">
+        <div class="modal-overlay" onclick="app.closePremiumModal()"></div>
+        <div class="modal-content">
+            <button class="close-modal" onclick="app.closePremiumModal()"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i class="fa-solid fa-crown gold-text fa-3x"></i>
+                <h2>EdilMarket PRO</h2>
+                <p>Metti il turbo al tuo business edile</p>
+            </div>
+            <ul class="premium-features">
+                <li><i class="fa-solid fa-check text-green"></i> Contatti e candidature illimitate</li>
+                <li><i class="fa-solid fa-check text-green"></i> Nessun banner pubblicitario</li>
+                <li><i class="fa-solid fa-check text-green"></i> Badge "Azienda Verificata"</li>
+                <li><i class="fa-solid fa-check text-green"></i> Assistenza prioritaria 24/7</li>
+            </ul>
+            <div class="pricing">
+                <h3>9.99€</h3><span>/ mese</span>
+            </div>
+            <button class="btn-app btn-gold btn-block" onclick="app.activatePremium()">
+                Attiva ora
+            </button>
+            <p class="small-text mt-3">Disdici quando vuoi.</p>
+        </div>
+    </div>
+
+    <!-- SINGLE UNLOCK MODAL (B2C Monetization - Option A) -->
+    <div id="privato-unlock-modal" class="modal hidden">
+        <div class="modal-overlay" onclick="app.closeUnlockModal()"></div>
+        <div class="modal-content" style="background: linear-gradient(180deg, #1e293b, #0f172a);">
+            <button class="close-modal" onclick="app.closeUnlockModal()"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i class="fa-solid fa-unlock fa-2x gold-text mb-3"></i>
+                <h2>Sblocca Contatto</h2>
+                <p>Mettiti in contatto con <strong id="unlock-target-name" style="color:var(--accent-gold-light)">il professionista</strong></p>
+            </div>
+            
+            <div class="premium-upsell" style="text-align:left; background: rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.1);">
+                <ul class="premium-features" style="margin-bottom:0;">
+                    <li><i class="fa-solid fa-phone text-green"></i> Numero di telefono per questo annuncio</li>
+                    <li><i class="fa-solid fa-check-circle text-green"></i> Sblocco a vita per questo professionista</li>
+                </ul>
+            </div>
+            
+            <div class="pricing">
+                <h3>0.99€</h3><span style="display:block; font-size:0.9rem; color:var(--text-muted)">Pagamento Unico (Nessun Abbonamento)</span>
+            </div>
+            
+            <button class="btn-app btn-gold btn-block" onclick="app.activateSingleUnlock()">
+                Paga e Sblocca Contatto
+            </button>
+            <p class="small-text mt-3 text-center" style="color:var(--text-muted); font-size: 0.8rem; text-align: center;">Paghi solo per i contatti di cui hai realmente bisogno.</p>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast hidden">Messaggio</div>
+
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').then(registration => {
+                    console.log('SW registrato con successo: ', registration.scope);
+                }).catch(err => {
+                    console.log('Registrazione SW fallita: ', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
